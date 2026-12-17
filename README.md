@@ -1,7 +1,7 @@
 # MausBot for OpenCode Desktop
 
 A roster of AI bots for OpenCode Desktop (Rune / Psychoscript GUI plugin API,
-tested against OpenCode 2.6.0). Each bot is a normal OpenCode session with its
+tested against OpenCode 2.6.0 and 2.6.1). Each bot is a normal OpenCode session with its
 own personality, model, folder, approvals and long-term memory. The bots live
 in a **Bots** section in the left sidebar and in a full **Bots** side panel.
 
@@ -14,7 +14,7 @@ sponsored by OpenMausBot or its maintainer, and it does not include OpenMausBot
 source code.
 
 <p align="center">
-  <img alt="A Bots fold under Archive" src="docs/bots-fold.png" width="420">
+  <img alt="The Bots section in the OpenCode sidebar" src="docs/bots-fold.png" width="420">
 </p>
 
 ## What you get
@@ -49,8 +49,8 @@ source code.
 ## Install
 
 Requirements: OpenCode Desktop with Rune / Psychoscript GUI plugin support
-(tested against OpenCode 2.6.0 on Linux; the plugin APIs it uses are
-cross-platform) and at least one connected model provider.
+(tested against OpenCode 2.6.0 and 2.6.1 on Linux; the plugin APIs it uses
+are cross-platform) and at least one connected model provider.
 
 ### From a clone
 
