@@ -4,14 +4,17 @@ set -eu
 
 SRC=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR=${OPENCODE_CONFIG_DIR:-"$HOME/.config/opencode"}
-PLUGIN_DIR="$CONFIG_DIR/plugins/opencode-mausbot"
+PLUGIN_DIR="$CONFIG_DIR/plugins/mausbot"
 CONFIG="$CONFIG_DIR/opencode.json"
 
 if [ "$SRC" = "$PLUGIN_DIR" ]; then
   echo "Already running from $PLUGIN_DIR"
 else
   mkdir -p "$PLUGIN_DIR"
-  cp "$SRC/package.json" "$SRC/index.js" "$SRC/gui-experimental.cjs" "$SRC/README.md" "$SRC/LICENSE" "$PLUGIN_DIR/"
+  rm -f "$PLUGIN_DIR/gui-experimental.cjs"
+  cp "$SRC/package.json" "$SRC/index.js" "$SRC/README.md" "$SRC/LICENSE" "$PLUGIN_DIR/"
+  rm -rf "$PLUGIN_DIR/gui"
+  cp -R "$SRC/gui" "$PLUGIN_DIR/"
   if [ -d "$SRC/docs" ]; then
     mkdir -p "$PLUGIN_DIR/docs"
     cp "$SRC"/docs/* "$PLUGIN_DIR/docs/" 2>/dev/null || true
@@ -63,4 +66,4 @@ fi
 
 echo
 echo "Open Settings > Extensions > Plugins and enable MausBot."
-echo "Then click + in the Bots fold under Archive."
+echo "Then use + in the Bots section in the left sidebar (or MausBot: New bot)."

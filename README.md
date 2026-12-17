@@ -1,9 +1,9 @@
 # MausBot for OpenCode Desktop
 
-A roster of AI bots for OpenCode Desktop. Each bot is a normal OpenCode session
-with its own personality, model, folder, approvals and long-term memory. The
-bots live in a **Bots** fold in the left sidebar, directly under the app's
-**Archive** fold and above the sidebar footer.
+A roster of AI bots for OpenCode Desktop (Rune / Psychoscript GUI plugin API,
+tested against OpenCode 2.6.0). Each bot is a normal OpenCode session with its
+own personality, model, folder, approvals and long-term memory. The bots live
+in a **Bots** section in the left sidebar and in a full **Bots** side panel.
 
 Inspired by [OpenMausBot](https://github.com/milind-soni/OpenMausBot): a team of
 agents you talk to like contacts, running on the agents and tools you already
@@ -19,14 +19,15 @@ source code.
 
 ## What you get
 
-- **A Bots fold under [Archive](https://github.com/TheAliasAlias/opencode-desktop-archive).** Rows show each bot's avatar, name, model and
-  live state (working, new, or idle). Each bot's current chat sits directly
+- **A Bots section in the left sidebar.** Rows show each bot's avatar, name
+  and live state (working, new, or idle). Each bot's current chat sits directly
   beneath it as a child row. Pin, edit, duplicate, reset or delete a bot from
-  its `…` menu.
-- **The chat belongs to the bot.** The bot's current chat is hidden from the
-  normal tab strip, the Home session list and session search. Open it from the
-  bot's row or its **Chat** child row; close the tab from the bot's menu when you
-  want it out of the way. Older chats started with **New chat** stay in Recent.
+  its `…` menu or right-click menu.
+- **The chat belongs to the bot.** Open it from the bot's row or its **Chat**
+  child row; close the tab from the bot's menu when you want it out of the way.
+  Older chats started with **New chat** stay in Recent. Rune's public plugin API
+  does not expose a session-list filter hook, so a bot's current chat can also
+  appear in the normal session lists in this version.
 - **Bots are real OpenCode sessions.** They use your existing providers, tools,
   shell, browser and MCP servers. Nothing is proxied through another service.
 - **Per-bot personality.** The profile is injected as a system instruction on
@@ -42,14 +43,14 @@ source code.
 - **Templates.** Start from Maus (assistant), Scout (researcher), Forge (coder),
   Quill (writer), Chief (chief of staff) or Muse (creative).
 - **A full Bots panel.** The same roster is available from the side panel's `+`
-  menu and from the command palette, so the feature still works if a future
-  desktop update changes the sidebar DOM.
+  menu and from the command palette, so the feature still works if the sidebar
+  section is hidden.
 
 ## Install
 
-Requirements: OpenCode Desktop with GUI plugin support (developed and tested
-against 2.3.2 on Linux; the plugin APIs it uses are cross-platform) and at least
-one connected model provider.
+Requirements: OpenCode Desktop with Rune / Psychoscript GUI plugin support
+(tested against OpenCode 2.6.0 on Linux; the plugin APIs it uses are
+cross-platform) and at least one connected model provider.
 
 ### From a clone
 
@@ -59,20 +60,21 @@ cd opencode-mausbot
 sh install.sh
 ```
 
-The script copies the plugin to
-`~/.config/opencode/plugins/opencode-mausbot` and adds that path to the
+The script copies the plugin (`index.js`, `gui/plugin.toml` and `gui/init.js`)
+to `~/.config/opencode/plugins/mausbot` and adds that path to the
 **global** `~/.config/opencode/opencode.json`. The desktop app reads GUI plugins
-from the global config.
+from the global config. On first run, enable **MausBot** in Settings →
+Extensions → Plugins and approve the `server-write` capability it requests.
 
 ### Manually
 
-1. Copy this directory to `~/.config/opencode/plugins/opencode-mausbot`.
+1. Copy this directory to `~/.config/opencode/plugins/mausbot`.
 2. Add its absolute path to the `plugins` array in
    `~/.config/opencode/opencode.json`:
 
    ```jsonc
    {
-     "plugins": ["/home/you/.config/opencode/plugins/opencode-mausbot"]
+     "plugins": ["/home/you/.config/opencode/plugins/mausbot"]
    }
    ```
 
@@ -127,7 +129,7 @@ Pass an option in the global config:
 {
   "plugins": [
     {
-      "package": "/home/you/.config/opencode/plugins/opencode-mausbot",
+      "package": "/home/you/.config/opencode/plugins/mausbot",
       "options": {
         "memoryDirectory": "/home/you/synced/mausbot-memory"
       }
@@ -155,10 +157,11 @@ The package has two parts, both loaded by the normal plugin system:
 - `index.js` is the server part. It registers a `context` hook that appends the
   bot's persona and memory to model requests, a `title` hook that keeps the
   session named after the bot, and the `mausbot_remember` tool.
-- `gui-experimental.cjs` is the window part. It stores the roster in the
-  documented plugin store (`plugin.mausbot.settings`), creates sessions through
-  the OpenCode client, and renders the fold, panel, menus and dialog with plain
-  DOM and the app's CSS variables.
+- `gui/plugin.toml` and `gui/init.js` are the window part for the Rune
+  Psychoscript GUI API. They store the roster in the plugin's global `settings`
+  store, create and update sessions through the local OpenCode server HTTP API,
+  and render the sidebar section, panel, menus, model picker and dialogs with
+  native `ui.*` nodes.
 
 The bot profile lives in the session's own `metadata.mausbot` field. That means
 a desktop update does not need to migrate a separate database, and the chats are
@@ -170,20 +173,15 @@ lists.
 
 ### Why updates should be gentle
 
-- All data and behaviour use documented plugin APIs: `Plugin.define`, `Store`,
-  `Command`, `MenuItem`, `Panel`, session hooks and tool transforms.
-- There is no build step, no bundled copy of Solid, and no dependency on
-  minified app modules.
-- The only app-specific surface is the sidebar mount and the session-list
-  filtering. The mount is isolated in `ensureFold()` and anchored to
-  `[data-slot="sidebar-archive"]`. Bot tabs and Home rows are marked hidden in
-  `hideBotSessions()` by session id. If a future release renames those elements,
-  the fold falls back to the tabs list and the Bots panel; if the whole sidebar
-  changes, the panel and command palette still work.
+- All data and behaviour use documented Rune plugin APIs: `plugin.defineWindow`,
+  `Store.Value`, commands, menu items, a panel, a sidebar.section slot, dialogs,
+  a popover, session hooks and tool transforms on the server half.
+- There is no build step and no dependency on bundled/minified app modules or
+  DOM selectors.
+- The sidebar section is rendered through the documented `sidebar.section` slot,
+  so it does not depend on app DOM structure. The Bots panel and command palette
+  remain available as fallbacks.
 - The plugin never patches `app.asar` or any installed file.
-
-If a desktop update does move the sidebar, please open an issue with the
-version. The fix should be a one-line selector update.
 
 ## What this is not
 
@@ -230,21 +228,19 @@ sh uninstall.sh
 ```
 
 or remove the plugin path from the global `opencode.json` and delete
-`~/.config/opencode/plugins/opencode-mausbot`. Deleting the plugin does not
+`~/.config/opencode/plugins/mausbot`. Deleting the plugin does not
 delete the bot sessions; delete them from the roster first if you want them
 gone.
 
 ## Development
 
-There is no bundler. Edit `gui-experimental.cjs` or `index.js` and reload the
-plugin from **Settings → Extensions → Plugins**, or restart the app. The plugin
-is also easy to test in a second OpenCode window with remote debugging:
+There is no bundler. Edit `gui/init.js` or `index.js` and reload the plugin from
+**Settings → Extensions → Plugins**, or restart the app. For a fast headless
+check of the GUI part you can render a scene with the plugin folder:
 
 ```sh
-opencode --remote-debugging-port=9222
+opencode --plugin-dir . --scene layout-side-tabs --snap /tmp/mausbot.png
 ```
-
-(MausBot does not use the debugging port itself.)
 
 ## License
 

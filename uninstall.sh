@@ -4,7 +4,7 @@
 set -eu
 
 CONFIG_DIR=${OPENCODE_CONFIG_DIR:-"$HOME/.config/opencode"}
-PLUGIN_DIR="$CONFIG_DIR/plugins/opencode-mausbot"
+PLUGIN_DIR="$CONFIG_DIR/plugins/mausbot"
 CONFIG="$CONFIG_DIR/opencode.json"
 
 if [ -f "$CONFIG" ]; then

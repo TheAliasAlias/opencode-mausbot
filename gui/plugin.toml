@@ -1,0 +1,12 @@
+#:schema ../plugin.schema.json
+id = "mausbot"
+name = "MausBot"
+version = "0.2.0"
+contract = "1.21"
+description = "A roster of AI bots for OpenCode Desktop: each bot is a real OpenCode session with its own personality, memory, model, folder and approvals"
+
+capabilities = ["server-write"]
+
+[[stores]]
+name = "settings"
+scope = "global"

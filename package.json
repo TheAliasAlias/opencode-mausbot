@@ -1,15 +1,15 @@
 {
   "name": "opencode-mausbot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A roster of AI bots for OpenCode Desktop: each bot is a real OpenCode session with its own personality, model, memory, folder and approvals.",
   "type": "module",
   "exports": {
     ".": "./index.js",
-    "./gui-experimental": "./gui-experimental.cjs"
+    "./gui-experimental": "./gui/plugin.toml"
   },
   "files": [
     "index.js",
-    "gui-experimental.cjs",
+    "gui",
     "README.md",
     "LICENSE",
     "NOTICE",

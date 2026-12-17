@@ -23,12 +23,13 @@ MausBot is a desktop plugin made of two parts:
 - `index.js` runs in the OpenCode server. For sessions whose metadata contains
   a MausBot profile, it appends the bot's persona and memory to the model
   context and registers a `mausbot_remember` tool.
-- `gui-experimental.cjs` runs in the OpenCode Desktop window. It stores the bot
-  roster in the plugin store, creates normal OpenCode sessions, and renders the
-  Bots fold and panel.
+- `gui/plugin.toml` and `gui/init.js` run in the OpenCode Desktop window through
+  the Rune Psychoscript GUI API. They store the bot roster in the plugin store,
+  create normal OpenCode sessions through the local server API, and render the
+  Bots sidebar section and panel with native `ui.*` nodes.
 
 The plugin does not modify `app.asar`, the OpenCode binary, or any installed
-app file. It uses the documented plugin APIs and the OpenCode client.
+app file. It uses the documented plugin APIs and the OpenCode server API.
 
 ## Security model
 
@@ -47,10 +48,10 @@ app file. It uses the documented plugin APIs and the OpenCode client.
 - **The plugin makes no network requests of its own.** Model calls, web access
   and tool calls go through the OpenCode session and the providers and MCP
   servers you configured.
-- **Hidden chat rows are cosmetic.** The plugin marks its current chat rows in
-  the tab strip, Home list and search results with a DOM attribute so they
-  appear under their bot. This does not change session permissions or hide data
-  from the OpenCode server.
+- **Bot chats are ordinary sessions.** Rune's public plugin API does not expose
+  a session-list filter hook, so the bot's current chat can appear both under
+  its bot and in the normal session lists. This is cosmetic and does not change
+  session permissions or hide data from the OpenCode server.
 - **The install script edits `~/.config/opencode/opencode.json`.** Review
   `install.sh` before running it. It preserves the other fields in that file.
 
